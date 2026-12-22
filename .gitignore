@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Data & Runtime Artifacts (keep raw uploads and local DBs out of git)
+backend/data/raw_uploads/
+backend/data/processed/
+*.sqlite
+*.db
+
+# Environment & Credentials
+.env
+.env.local
+*.key
+*.pem
