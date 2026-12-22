@@ -57,7 +57,7 @@ async def upload_dataset(
     lat_col: str = Form("latitude"),
     lon_col: str = Form("longitude"),
 ) -> dict:
-    filename = file.filename or "upload.bin"
+    filename = Path(file.filename or "upload.bin").name
     ext = Path(filename).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail=f"Unsupported file type '{ext}'. Allowed: {sorted(ALLOWED_EXTENSIONS)}")
