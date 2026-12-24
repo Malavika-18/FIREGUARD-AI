@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: fireguard-sentinel
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ADAPTION_ENABLED
+        value: "false"

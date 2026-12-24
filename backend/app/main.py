@@ -1,5 +1,8 @@
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes_datasets import router as datasets_router
 from app.api.routes_prediction import router as prediction_router
@@ -37,3 +40,17 @@ app.include_router(adaption_router)
 @app.get("/health")
 def health_check() -> dict:
     return {"status": "ok", "service": "fireguard-ai-backend"}
+
+
+_DIST_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+if _DIST_DIR.exists():
+    _ASSETS_DIR = _DIST_DIR / "assets"
+    if _ASSETS_DIR.exists():
+        app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        candidate = _DIST_DIR / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(_DIST_DIR / "index.html")
