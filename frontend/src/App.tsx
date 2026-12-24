@@ -20,6 +20,7 @@ import DigitalTwinCanvas from './components/DigitalTwinCanvas'
 import DatasetManager from './components/DatasetManager'
 import AgentMonitor from './components/AgentMonitor'
 import GuidedDemo from './components/GuidedDemo'
+import SentinelBlackout from './components/SentinelBlackout'
 
 type TabId =
   | 'command'
@@ -31,8 +32,10 @@ type TabId =
   | 'eval'
   | 'data'
   | 'demo'
+  | 'sentinel'
 
 const TABS: { id: TabId; label: string; icon: any }[] = [
+  { id: 'sentinel', label: 'Sentinel Blackout', icon: Flame },
   { id: 'demo', label: 'Guided Demo', icon: Compass },
   { id: 'command', label: 'Command Centre', icon: Activity },
   { id: 'twin', label: 'Digital Twin', icon: Map },
@@ -337,6 +340,7 @@ export default function App() {
 
         {tab === 'data' && <DatasetManager />}
         {tab === 'demo' && <GuidedDemo />}
+        {tab === 'sentinel' && <SentinelBlackout />}
       </main>
     </div>
   )

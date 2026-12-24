@@ -7,6 +7,7 @@ from app.api.routes_simulation import router as simulation_router
 from app.api.routes_agents import router as agents_router
 from app.api.routes_optimization import router as optimization_router
 from app.api.routes_demo import router as demo_router
+from app.api.routes_sentinel import router as sentinel_router
 
 app = FastAPI(
     title="FIREGUARD AI",
@@ -28,6 +29,7 @@ app.include_router(simulation_router)
 app.include_router(agents_router)
 app.include_router(optimization_router)
 app.include_router(demo_router)
+app.include_router(sentinel_router)
 
 
 @app.get("/health")

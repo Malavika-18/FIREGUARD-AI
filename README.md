@@ -121,3 +121,14 @@ npm run build
 ## 22. Limitations & Future Scope
 - Physics-inspired spread model is not yet calibrated against historical Nilgiris fire perimeters.
 - Real-time road routing requires user-uploaded road GeoJSONs; otherwise terrain accessibility estimates are used.
+
+---
+
+## 23. THE BLACKOUT Mission (FIREGUARD SENTINEL)
+- **Objective**: Reconstruct hidden `64 × 64` wildfire states from delayed (`max 12` steps), incomplete, and conflicting sensor packets (`DRONE_A`, `DRONE_B`, `SAT_A`, `GROUND_A`), forecast `+30m` / `+60m` newly affected areas, and allocate `U1`–`U6`.
+- **Bayesian Reconstruction & LOSO Reliability**: Per-cell DBN (`UNBURNED`, `BURNING`, `BURNED`) with reliability-weighted log-odds fusion, 12-step bounded-lag OOSM replay, immutable checkpoint snapshots, and Leave-One-Source-Out (LOSO) shadow states.
+- **Strict Blind Isolation**: Only packets with `available_step <= cutoff_step` are used; `BLIND01` and `BLIND02` are run in forward-only inference mode with zero ground-truth access.
+- **CAL01 Temporal Holdout Metrics** (Fit `[18, 30, 42]`, Eval `[54, 66]`):
+  - CP 54 `affected_now`: `Brier = 0.35583`, `PR-AUC = 0.6034`, `IoU = 0.5003`
+  - CP 66 `affected_now`: `Brier = 0.22734`, `PR-AUC = 0.7855`, `IoU = 0.6878`
+- **Measured Runtime**: Cold-start 66-step reconstruction + `M=100` MC forecast takes `~9.1–9.3 s` per scenario; cached checkpoint queries take `~0.3–0.7 ms`.
