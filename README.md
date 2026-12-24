@@ -132,3 +132,11 @@ npm run build
   - CP 54 `affected_now`: `Brier = 0.35583`, `PR-AUC = 0.6034`, `IoU = 0.5003`
   - CP 66 `affected_now`: `Brier = 0.22734`, `PR-AUC = 0.7855`, `IoU = 0.6878`
 - **Measured Runtime**: Cold-start 66-step reconstruction + `M=100` MC forecast takes `~9.1–9.3 s` per scenario; cached checkpoint queries take `~0.3–0.7 ms`.
+
+---
+
+## 24. ADAPTION AI INTEGRATION
+- **Platform**: [Adaption AI](https://adaptionlabs.ai/) ([Docs](https://docs.adaptionlabs.ai/)) — optional external enhancement for operator-intelligence dataset preparation (`CAL01` only) and grounded situational explanations.
+- **Environment Variables**: `ADAPTION_ENABLED=false`, `ADAPTION_API_KEY=` (never committed or exposed to React).
+- **Offline Fallback**: When Adaption is disabled, unconfigured, or offline, the system displays `LOCAL AI MODE — ADAPTION UNAVAILABLE` and continues running all Bayesian, simulation, and `U1`–`U6` containment workflows locally.
+- **Training/Evaluation Separation**: `prepare_cal01_operator_dataset()` strictly accepts `CAL01` only and rejects `BLIND01` / `BLIND02`.
