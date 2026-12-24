@@ -26,6 +26,8 @@ export default function SentinelBlackout() {
   const [sensors, setSensors] = useState<any[]>([])
   const [units, setUnits] = useState<any[]>([])
   const [metrics, setMetrics] = useState<any>(null)
+  const [adaptionStatus, setAdaptionStatus] = useState<any>(null)
+  const [adaptionExplain, setAdaptionExplain] = useState<any>(null)
   const [hover, setHover] = useState<{ r: number; c: number; val: number } | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -35,17 +37,21 @@ export default function SentinelBlackout() {
     setLoading(true)
     setError(null)
     try {
-      const [cpRes, senRes, resRes, metRes] = await Promise.all([
+      const [cpRes, senRes, resRes, metRes, adStRes, adExRes] = await Promise.all([
         fetch(`/api/sentinel/checkpoint/${scenario}/${step}?n_rollouts=${rollouts}`),
         fetch(`/api/sentinel/sensors/${scenario}?cutoff_step=${step}`),
         fetch(`/api/sentinel/resources/${scenario}?cutoff_step=${step}`),
         fetch(`/api/sentinel/metrics/${scenario}`),
+        fetch('/api/adaption/status'),
+        fetch(`/api/adaption/explain?scenario_id=${scenario}&cutoff_step=${step}`, { method: 'POST' }),
       ])
       if (!cpRes.ok) throw new Error((await cpRes.json()).detail || 'Failed to load checkpoint')
       setCpData(await cpRes.json())
       if (senRes.ok) setSensors((await senRes.json()).sensors || [])
       if (resRes.ok) setUnits((await resRes.json()).units || [])
       if (metRes.ok) setMetrics(await metRes.json())
+      if (adStRes.ok) setAdaptionStatus(await adStRes.json())
+      if (adExRes.ok) setAdaptionExplain(await adExRes.json())
     } catch (e: any) {
       setError(e.message || 'Error loading Sentinel Blackout data')
     } finally {
@@ -256,6 +262,34 @@ export default function SentinelBlackout() {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* ADAPTION WILDFIRE INTELLIGENCE */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
+            Adaption Wildfire Intelligence
+          </h3>
+          <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${adaptionStatus?.adaption_available ? 'bg-emerald-950 text-emerald-300' : 'bg-amber-950 text-amber-300'}`}>
+            {adaptionStatus?.mode || 'LOCAL AI MODE — ADAPTION UNAVAILABLE'}
+          </span>
+        </div>
+        {adaptionExplain && (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div className="rounded bg-slate-950 p-3 text-slate-300">
+              <div className="font-semibold text-white mb-1">Spread Explanation</div>
+              {adaptionExplain.spread_explanation}
+            </div>
+            <div className="rounded bg-slate-950 p-3 text-slate-300">
+              <div className="font-semibold text-white mb-1">Sensor Conflict Reasoning</div>
+              {adaptionExplain.sensor_conflict_explanation}
+            </div>
+            <div className="rounded bg-slate-950 p-3 text-slate-300">
+              <div className="font-semibold text-white mb-1">Resource Reasoning</div>
+              {adaptionExplain.resource_reasoning}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
