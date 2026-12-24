@@ -140,3 +140,9 @@ npm run build
 - **Environment Variables**: `ADAPTION_ENABLED=false`, `ADAPTION_API_KEY=` (never committed or exposed to React).
 - **Offline Fallback**: When Adaption is disabled, unconfigured, or offline, the system displays `LOCAL AI MODE — ADAPTION UNAVAILABLE` and continues running all Bayesian, simulation, and `U1`–`U6` containment workflows locally.
 - **Training/Evaluation Separation**: `prepare_cal01_operator_dataset()` strictly accepts `CAL01` only and rejects `BLIND01` / `BLIND02`.
+- **Verified Cloud Execution (`CAL01` Operator Dataset)**:
+  - Source Dataset ID: `44a0f8ac-80e0-441f-8303-36c3749bbb78` (`fireguard_cal01_operator`, 3 `CAL01` records)
+  - Operation: `client.datasets.adapt(..., training_type="instruction_dataset", column_mapping={"prompt": "instruction", "completion": "completion"})`
+  - Run ID: `dataset-4abe1811-9c72-4786-bdd4-6cb27b58d26c-1798130435418`
+  - Adapted Dataset ID: `4abe1811-9c72-4786-bdd4-6cb27b58d26c`
+  - Estimated Credits: `1.0` (`11` minutes)

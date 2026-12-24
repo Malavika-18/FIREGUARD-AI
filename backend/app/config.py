@@ -1,5 +1,8 @@
 from pathlib import Path
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
+
+load_dotenv(Path(__file__).resolve().parent.parent.parent / ".env")
 
 
 class RegionConfig(BaseModel):
