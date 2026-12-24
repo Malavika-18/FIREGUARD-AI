@@ -7,6 +7,8 @@ import pandas as pd
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.config import config
+
 from app.core.bayesian_sentinel import (
     BayesianSentinelEngine,
     evaluate_cal01_temporal,
@@ -26,7 +28,7 @@ router = APIRouter(prefix="/api/sentinel", tags=["sentinel-blackout"])
 DEFAULT_ZIP = Path(
     os.getenv(
         "BLACKOUT_ZIP_PATH",
-        r"C:\Users\Malavika T\.gemini\antigravity\brain\f8e38fa7-a901-45e0-951b-17f9d0351b0a\.user_uploaded\media_1798090295390_4ceef018.zip",
+        str(config.data_dir / "blackout" / "PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip"),
     )
 )
 

@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt scikit-learn xgboost adaption
 COPY backend/app ./backend/app
+COPY backend/data/blackout ./backend/data/blackout
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
 ENV PORT=8000
