@@ -9,6 +9,7 @@ RUN npm run build
 # Stage 2: Python FastAPI backend + static frontend
 FROM python:3.11-slim
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt scikit-learn xgboost adaption
 COPY backend/app ./backend/app
