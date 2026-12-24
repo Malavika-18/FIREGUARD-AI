@@ -271,9 +271,14 @@ export default function SentinelBlackout() {
             Adaption Wildfire Intelligence
           </h3>
           <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${adaptionStatus?.adaption_available ? 'bg-emerald-950 text-emerald-300' : 'bg-amber-950 text-amber-300'}`}>
-            {adaptionStatus?.mode || 'LOCAL AI MODE — ADAPTION UNAVAILABLE'}
+            {adaptionExplain?.explanation_source === 'ADAPTED_CAL01_INTELLIGENCE' ? 'ADAPTED CAL01 INTELLIGENCE' : (adaptionStatus?.mode || 'LOCAL AI MODE — ADAPTION UNAVAILABLE')}
           </span>
         </div>
+        {adaptionExplain?.adaption_reported_eval && (
+          <div className="rounded border border-emerald-900/50 bg-emerald-950/20 px-3 py-2 text-[11px] text-emerald-200">
+            Adaption-Reported Quality: <strong>Grade {adaptionExplain.adaption_reported_eval.grade_before} ({adaptionExplain.adaption_reported_eval.score_before})</strong> &rarr; <strong>Grade {adaptionExplain.adaption_reported_eval.grade_after} ({adaptionExplain.adaption_reported_eval.score_after})</strong> (+{adaptionExplain.adaption_reported_eval.improvement_percent}%)
+          </div>
+        )}
         {adaptionExplain && (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div className="rounded bg-slate-950 p-3 text-slate-300">

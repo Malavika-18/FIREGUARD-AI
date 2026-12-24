@@ -4,6 +4,7 @@ import pytest
 from app.core.adaption_integration import (
     generate_operator_explanation,
     get_adaption_status,
+    load_adapted_cal01_examples,
     prepare_cal01_operator_dataset,
 )
 
@@ -40,3 +41,27 @@ def test_grounded_operator_explanation():
     )
     assert "10.16" in exp["spread_explanation"]
     assert "GROUND_A" in exp["sensor_conflict_explanation"]
+
+
+def test_adapted_csv_loader_and_blind_isolation(tmp_path: Path):
+    # Missing file -> graceful empty list
+    assert load_adapted_cal01_examples(tmp_path / "missing.csv") == []
+
+    # Valid CAL01 CSV
+    valid_csv = tmp_path / "valid.csv"
+    valid_csv.write_text(
+        "scenario_id,cutoff_step,enhanced_completion\nCAL01,30,Briefing text\n",
+        encoding="utf-8",
+    )
+    rows = load_adapted_cal01_examples(valid_csv)
+    assert len(rows) == 1
+    assert rows[0]["enhanced_completion"] == "Briefing text"
+
+    # Blind leakage -> ValueError
+    bad_csv = tmp_path / "bad.csv"
+    bad_csv.write_text(
+        "scenario_id,cutoff_step,enhanced_completion\nBLIND01,30,Leaked\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        load_adapted_cal01_examples(bad_csv)

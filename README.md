@@ -144,6 +144,5 @@ npm run build
   - Source Dataset ID: `44a0f8ac-80e0-441f-8303-36c3749bbb78` (`fireguard_cal01_operator`, 3 `CAL01` records)
   - Operation: `client.datasets.adapt(..., training_type="instruction_dataset", column_mapping={"prompt": "instruction", "completion": "completion"})`
   - Run ID: `dataset-4abe1811-9c72-4786-bdd4-6cb27b58d26c-1798130435418`
-  - Adapted Dataset ID: `4abe1811-9c72-4786-bdd4-6cb27b58d26c`
-  - Final Status: **`succeeded`** (`100%`, `3/3` source rows adapted into `90` enhanced instruction/completion rows)
-  - Estimated Credits: `1.0` (`11` minutes)
+  - Adapted Dataset ID: `4abe1811-9c72-4786-bdd4-6cb27b58d26c` (`status='succeeded'`, `3/3` rows, `BLIND_LEAK=False`)
+  - Adaption-Reported Quality: `7.0 (Grade B)` → `9.3 (Grade A)` (`+32.9%` operator-explanation quality; numerical Bayesian predictions remain independent)

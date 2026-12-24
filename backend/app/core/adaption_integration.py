@@ -1,4 +1,5 @@
 from __future__ import annotations
+import csv
 import json
 import os
 from datetime import datetime, timezone
@@ -6,6 +7,43 @@ from pathlib import Path
 from typing import Any, Optional
 
 from app.config import config
+
+ADAPTED_CAL01_PATH = config.processed_dir / "cal01_adapted_4abe1811.jsonl"
+ADAPTION_REPORTED_EVAL = {
+    "dataset_id": "4abe1811-9c72-4786-bdd4-6cb27b58d26c",
+    "run_id": "dataset-4abe1811-9c72-4786-bdd4-6cb27b58d26c-1798130435418",
+    "grade_before": "B",
+    "grade_after": "A",
+    "score_before": 7.0,
+    "score_after": 9.3,
+    "improvement_percent": 32.9,
+    "note": "Adaption-reported operator-explanation quality evaluation (does not alter numerical Bayesian predictions).",
+}
+
+
+def load_adapted_cal01_examples(path: Optional[Path] = None) -> list[dict[str, Any]]:
+    """
+    Load and validate the Adaption-adapted CAL01 CSV file.
+    Returns [] on missing/malformed file; raises ValueError if BLIND01/BLIND02 leakage is detected.
+    """
+    target = path or ADAPTED_CAL01_PATH
+    if not target.exists():
+        return []
+    try:
+        rows: list[dict[str, Any]] = []
+        with target.open("r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                sc = str(row.get("scenario_id", "")).strip()
+                if sc in ("BLIND01", "BLIND02") or "BLIND01" in str(row) or "BLIND02" in str(row):
+                    raise ValueError("Blind scenario leakage detected in adapted dataset.")
+                if sc == "CAL01" and row.get("enhanced_completion"):
+                    rows.append(dict(row))
+        return rows
+    except ValueError:
+        raise
+    except Exception:
+        return []
 
 
 def get_adaption_status() -> dict[str, Any]:
@@ -115,8 +153,22 @@ def generate_operator_explanation(
     lowest_src = sorted_trust[0] if sorted_trust else ("N/A", 0.5)
     highest_src = sorted_trust[-1] if sorted_trust else ("N/A", 0.5)
 
+    adapted_rows = load_adapted_cal01_examples()
+    matched_briefing = None
+    for row in adapted_rows:
+        if str(row.get("cutoff_step", "")).strip() == str(cutoff_step):
+            matched_briefing = row.get("enhanced_completion")
+            break
+    if matched_briefing is None and adapted_rows:
+        matched_briefing = adapted_rows[0].get("enhanced_completion")
+
+    explanation_source = "ADAPTED_CAL01_INTELLIGENCE" if matched_briefing else "LOCAL_FALLBACK"
+
     explanation = {
         "mode": status["mode"],
+        "explanation_source": explanation_source,
+        "adaption_reported_eval": ADAPTION_REPORTED_EVAL if adapted_rows else None,
+        "adapted_briefing": matched_briefing,
         "provenance_label": "LOCAL_OPERATOR_EXPLANATION (grounded in verified Sentinel numbers)",
         "scenario_id": scenario_id,
         "cutoff_step": cutoff_step,
